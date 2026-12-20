@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova — Admin Dashboard</title>
+<style>
+:root{
+  --page:#d9d9f4;--shell:#25282e;--sidebar:#17191e;--panel:#17191e;--panel2:#202329;
+  --text:#f4f5f8;--muted:#858b97;--line:rgba(255,255,255,.08);
+  --blue:#1685f8;--purple:#a34cf0;--green:#47d18c;--red:#f16d67;--yellow:#e9bd68;
+  --shadow:0 28px 80px rgba(15,18,35,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:4.5vh 4vw;background:radial-gradient(circle at 15% 15%,#eee6fa 0,transparent 35%),linear-gradient(135deg,#d8d7f0,#a7b8ed);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+button,input{font:inherit}
+button{cursor:pointer}
+.dashboard{width:min(1480px,100%);min-height:780px;margin:auto;background:var(--shell);border:1px solid rgba(255,255,255,.12);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:240px minmax(0,1fr);box-shadow:var(--shadow)}
+.sidebar{background:var(--sidebar);padding:26px 16px 18px;display:flex;flex-direction:column;gap:28px}
+.brand-row{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.brand{font-size:29px;font-weight:900;letter-spacing:-4px;background:linear-gradient(135deg,#f05be9,#6d75ff);color:transparent;background-clip:text}
+.collapse{border:0;background:transparent;color:#a5a9b3;font-size:19px}
+.nav{display:grid;gap:7px}
+.nav-link{display:flex;align-items:center;gap:13px;padding:12px 13px;border:0;border-radius:13px;background:transparent;color:#9da2ad;text-align:left;font-size:13px;transition:.2s}
+.nav-link .ico{width:19px;text-align:center;font-size:17px}
+.nav-link:hover{background:rgba(255,255,255,.06);color:white}
+.nav-link.active{background:#292d34;color:white;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.sidebar-bottom{margin-top:auto;display:grid;gap:16px}
+.help{padding:10px 12px;color:#a1a6b1;font-size:12px}
+.theme-row{display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#d9dce3;font-size:12px}
+.switch{width:38px;height:22px;border:0;border-radius:30px;background:#4c515c;padding:3px;transition:.2s}
+.switch:after{content:"";display:block;width:16px;height:16px;background:#cbd0d9;border-radius:50%;transition:.2s}
+.switch.on{background:#8a5cf6}.switch.on:after{transform:translateX(16px);background:white}
+.profile-card{border-radius:16px;background:linear-gradient(145deg,#fff,#e8eaf1);color:#17191e;padding:14px;min-height:150px;position:relative;overflow:hidden}
+.profile-card:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:#e9e5fa;right:-32px;top:-40px}
+.pro-tag{position:relative;display:inline-block;background:#9148e9;color:white;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:800}
+.profile-card strong{position:relative;display:block;font-size:26px;margin:12px 0 2px}
+.profile-card small{position:relative;color:#777;font-size:10px}
+.upgrade{position:relative;margin-top:14px;width:100%;border:0;border-radius:30px;background:#17191e;color:#fff;padding:10px;font-size:11px;font-weight:700}
+.main{padding:24px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.topbar{display:flex;align-items:center;gap:14px}
+.search{width:min(300px,42%);position:relative}
+.search input{width:100%;height:40px;padding:0 14px 0 38px;border:1px solid transparent;border-radius:12px;background:#34383f;color:white;outline:none;font-size:12px}
+.search input:focus{border-color:#548fcf}
+.search span{position:absolute;left:13px;top:10px;color:#80b8ed}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.primary{border:0;border-radius:30px;background:var(--blue);color:white;padding:11px 18px;font-size:12px;font-weight:650;box-shadow:0 7px 18px rgba(22,133,248,.2)}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#30343b;color:#dce0e8;position:relative}
+.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#f36a6a;right:7px;top:7px;border:1px solid #30343b}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0b9a6,#7c80c9);font-weight:800;color:#272936;border:2px solid rgba(255,255,255,.3)}
+.welcome{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.welcome small{display:block;color:#c2c5cd;font-size:12px;margin-bottom:5px}
+.welcome h1{font-size:25px;margin:0;font-weight:750;letter-spacing:-.5px}
+.period{margin-left:auto;display:flex;align-items:center;gap:4px;padding:4px;border-radius:30px;background:#17191e}
+.period button{border:0;background:transparent;color:#858b96;padding:8px 17px;border-radius:25px;font-size:11px}
+.period button.active{background:#30343b;color:white}
+.card{background:var(--panel);border:1px solid rgba(255,255,255,.035);border-radius:20px;padding:20px;min-width:0}
+.balance-head{display:flex;align-items:center;justify-content:space-between}
+.card h3{font-size:14px;margin:0;font-weight:650}
+.chart-switch{display:flex;background:#292d34;border-radius:30px;padding:3px;gap:3px}
+.chart-switch button{border:0;border-radius:20px;background:transparent;color:#8f95a1;padding:7px 12px}
+.chart-switch button.active{background:#111318;color:white}
+.balance-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:25px;align-items:center;margin:20px 0 17px}
+.pills{display:inline-flex;background:#292d34;padding:3px;border-radius:30px;gap:3px}
+.pills button{border:0;border-radius:22px;background:transparent;color:#858b97;padding:8px 17px;font-size:11px}
+.pills button.active{background:#15171c;color:white}
+.total{font-size:clamp(35px,4vw,54px);font-weight:750;letter-spacing:-2px;margin:28px 0 0}
+.growth{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:20px;padding:5px 8px;font-size:11px;color:var(--green);vertical-align:middle;letter-spacing:0}
+.chart{height:150px;position:relative;display:flex;align-items:end;border-bottom:1px solid rgba(255,255,255,.08);background:repeating-linear-gradient(to bottom,transparent 0,transparent 36px,rgba(255,255,255,.035) 37px,transparent 38px)}
+.chart svg{width:100%;height:125px;overflow:visible}
+.chart-labels{display:flex;justify-content:space-between;color:#747b87;font-size:10px;margin-top:10px}
+.chart-tip{position:absolute;right:18%;top:0;background:white;color:#15171c;border-radius:7px;padding:7px 10px;font-size:10px;box-shadow:0 5px 15px #0004}
+.chart-tip b{display:block;font-size:13px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:13px;padding:15px 0}
+.stat{padding:0 18px;border-right:1px solid var(--line)}
+.stat:last-child{border:0}
+.stat small{display:block;color:#9ca2ad;font-size:11px;margin-bottom:10px}
+.stat strong{font-size:18px}
+.up{color:var(--green);font-size:12px;margin-right:6px}.down{color:var(--red);font-size:12px;margin-right:6px}
+.lower{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px}
+.order-card{min-height:245px}
+.order-content{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:18px}
+.order-total{font-size:25px;font-weight:750;margin:5px 0 18px}
+.legend{display:grid;gap:9px;color:#b8bdc7;font-size:11px}
+.legend span{display:flex;align-items:center;gap:8px}
+.bullet{width:9px;height:9px;border-radius:50%;display:inline-block}
+.donut{width:155px;height:155px;flex:none}
+.recent-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.link{color:#68aaf4;background:transparent;border:0;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+th{text-align:left;color:#858b97;font-weight:500;padding:11px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;color:#d4d8e0;border-bottom:1px solid rgba(255,255,255,.045)}
+.status{padding:5px 9px;border-radius:20px;font-size:10px;background:rgba(71,209,140,.15);color:#72dfa7}
+.status.pending{background:rgba(233,189,104,.15);color:#e9bd68}
+.table-wrap{overflow:auto}
+.content-view{display:none}.content-view.active{display:block}
+.toast{position:fixed;right:25px;bottom:25px;background:#202632;color:white;border:1px solid var(--line);padding:12px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;font-size:12px}.toast.show{opacity:1;transform:translateY(0)}
+/* light mode */
+body.light{--shell:#f3f5f9;--sidebar:#fff;--panel:#fff;--panel2:#eef1f6;--text:#202633;--muted:#697386;color:#202633}
+body.light .dashboard{background:#f3f5f9}body.light .nav-link{color:#697386}body.light .nav-link.active{background:#e9edf5;color:#202633}
+body.light .main{color:#202633}body.light .welcome small{color:#697386}body.light .search input{background:#e9edf5;color:#202633}
+body.light .icon-btn{background:#fff;color:#4d5666}body.light .period{background:#e8ebf2}body.light .period button.active{background:white;color:#202633}
+body.light .pills,body.light .chart-switch{background:#edf0f5}body.light .pills button.active,body.light .chart-switch button.active{background:white;color:#202633}
+body.light td{color:#303848}body.light .card{border-color:#e8ebf0}body.light .stats{border-color:#e8ebf0}body.light .stat{border-color:#e8ebf0}
+@media(max-width:900px){body{padding:16px}.dashboard{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 12px}.main{padding:18px}.balance-grid{grid-template-columns:1fr}.chart{height:130px}}
+@media(max-width:650px){body{padding:0;background:var(--shell)}.dashboard{border-radius:0;border:0;min-height:100vh;grid-template-columns:1fr}.sidebar{padding:12px;gap:12px}.brand-row{height:30px}.nav{display:flex;overflow:auto;padding-bottom:3px}.nav-link{flex:none;padding:10px}.nav-link .label{display:none}.sidebar-bottom{display:none}.main{padding:15px}.topbar{flex-wrap:wrap}.search{width:100%;order:2}.top-actions{gap:7px}.primary{padding:10px 12px}.welcome h1{font-size:21px}.period{margin-left:0}.stats{grid-template-columns:repeat(2,1fr);row-gap:15px}.stat:nth-child(2){border:0}.stat:nth-child(3){padding-top:12px}.stat:nth-child(4){padding-top:12px}.lower{grid-template-columns:1fr}.balance-grid{gap:15px}.total{margin-top:18px}}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <aside class="sidebar">
+    <div class="brand-row"><div class="brand">NOVA.</div><button class="collapse" title="Menu">◧</button></div>
+    <nav class="nav" aria-label="Menu utama">
+      <button class="nav-link active" data-page="overview"><span class="ico">▦</span><span class="label">Overview</span></button>
+      <button class="nav-link" data-page="sales"><span class="ico">♧</span><span class="label">Penjualan</span></button>
+      <button class="nav-link" data-page="products"><span class="ico">▣</span><span class="label">Produk</span></button>
+      <button class="nav-link" data-page="customers"><span class="ico">♙</span><span class="label">Pelanggan</span></button>
+      <button class="nav-link" data-page="reports"><span class="ico">◷</span><span class="label">Laporan</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help">ⓘ &nbsp; Bantuan & informasi</div>
+      <div class="theme-row"><span>☾ &nbsp; Dark mode</span><button class="switch" id="themeToggle" aria-label="Ganti tema"></button></div>
+      <div class="profile-card"><span class="pro-tag">PRO</span><strong>Workspace</strong><small>Kelola aktivitas bisnis Anda</small><button class="upgrade" onclick="notify('Area upgrade dapat Anda sesuaikan.')">Kelola workspace</button></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="search"><span>⌕</span><input id="searchInput" placeholder="Cari sesuatu..." /></div>
+      <div class="top-actions">
+        <button class="primary" onclick="notify('Aksi baru siap dihubungkan ke fitur Anda.')">＋ &nbsp; Buat data baru</button>
+        <button class="icon-btn" title="Pesan" onclick="notify('Belum ada pesan baru.')">▤</button>
+        <button class="icon-btn" title="Notifikasi" onclick="notify('Tidak ada notifikasi baru.')">♧<i class="dot"></i></button>
+        <div class="avatar" title="Profil pengguna">A</div>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div><small id="greeting">Selamat datang, Admin</small><h1>👋 Dashboard Overview</h1></div>
+      <div class="period"><button class="active" data-period="Hari ini">Hari ini</button><button data-period="Minggu">Minggu</button><button data-period="Bulan">Bulan</button><button title="Kalender" onclick="notify('Filter kalender dapat ditambahkan.')">▦</button></div>
+    </section>
+
+    <section class="content-view active" id="page-overview">
+      <div class="card">
+        <div class="balance-head"><h3>Ringkasan Performa</h3><div class="chart-switch"><button class="active">⌁</button><button>▥</button></div></div>
+        <div class="balance-grid">
+          <div>
+            <div class="pills"><button class="active" data-metric="Pendapatan">Pendapatan</button><button data-metric="Pengeluaran">Pengeluaran</button></div>
+            <div class="total" id="totalValue">Rp 10.080.000</div><span class="growth">↗ &nbsp; 24%</span>
+          </div>
+          <div><div class="chart">
+            <div class="chart-tip">Minggu, 22 Des<b>Rp 2.124.000</b></div>
+            <svg viewBox="0 0 500 130" preserveAspectRatio="none" aria-label="Grafik performa">
+              <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b4cf0" stop-opacity=".48"/><stop offset="1" stop-color="#9b4cf0" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 65 C30 30 45 90 78 70 S120 35 150 58 S190 88 220 63 S260 35 290 55 S330 70 360 40 S410 60 440 25 S475 38 500 18 L500 130 L0 130Z" fill="url(#area)"/>
+              <path d="M0 65 C30 30 45 90 78 70 S120 35 150 58 S190 88 220 63 S260 35 290 55 S330 70 360 40 S410 60 440 25 S475 38 500 18" fill="none" stroke="#a451f0" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="500" cy="18" r="6" fill="#fff" stroke="#a451f0" stroke-width="4"/>
+            </svg>
+          </div><div class="chart-labels"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Penjualan toko</small><strong><span class="up">↗</span>Rp 3.236K</strong></div>
+          <div class="stat"><small>Penjualan online</small><strong><span class="down">↘</span>Rp 3.764K</strong></div>
+          <div class="stat"><small>Tagihan masuk</small><strong><span class="up">↗</span>Rp 1.800K</strong></div>
+          <div class="stat"><small>Pendapatan lain</small><strong><span class="down">↘</span>Rp 1.200K</strong></div>
+        </div>
+      </div>
+      <div class="lower" style="margin-top:14px">
+        <div class="card order-card"><h3>Ringkasan Pesanan</h3><div class="order-content">
+          <div><small style="color:#969daa;font-size:11px">Total pesanan</small><div class="order-total">86 <span class="up">↗</span></div>
+            <div class="legend"><span><i class="bullet" style="background:#bd8af5"></i>Berhasil &nbsp; 24</span><span><i class="bullet" style="background:#ed69aa"></i>Menunggu &nbsp; 32</span><span><i class="bullet" style="background:#f16d67"></i>Dibatalkan &nbsp; 16</span><span><i class="bullet" style="background:#47d18c"></i>Diproses &nbsp; 14</span></div></div>
+          <svg class="donut" viewBox="0 0 160 160" aria-label="Diagram status pesanan"><circle cx="80" cy="80" r="62" fill="none" stroke="#30343b" stroke-width="12"/><circle cx="80" cy="80" r="62" fill="none" stroke="#a34cf0" stroke-width="12" stroke-dasharray="95 390" transform="rotate(-90 80 80)" stroke-linecap="round"/><circle cx="80" cy="80" r="46" fill="none" stroke="#ed69aa" stroke-width="11" stroke-dasharray="105 289" transform="rotate(-70 80 80)" stroke-linecap="round"/><circle cx="80" cy="80" r="31" fill="none" stroke="#f16d67" stroke-width="10" stroke-dasharray="90 195" transform="rotate(-90 80 80)" stroke-linecap="round"/><circle cx="80" cy="80" r="17" fill="none" stroke="#47d18c" stroke-width="9" stroke-dasharray="70 107" transform="rotate(-80 80 80)" stroke-linecap="round"/></svg>
+        </div></div>
+        <div class="card"><div class="recent-head"><h3>Aktivitas Terbaru</h3><button class="link" onclick="notify('Menampilkan seluruh aktivitas.')">Lihat semua ›</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Aktivitas</th><th>Status</th><th>Tanggal</th></tr></thead><tbody><tr><td>Andi Saputra</td><td>Pesanan baru</td><td><span class="status">Selesai</span></td><td>Hari ini</td></tr><tr><td>Rina Putri</td><td>Pembayaran</td><td><span class="status pending">Menunggu</span></td><td>Hari ini</td></tr><tr><td>Budi Santoso</td><td>Pesanan baru</td><td><span class="status">Selesai</span></td><td>Kemarin</td></tr><tr><td>Salsa Amelia</td><td>Pengajuan</td><td><span class="status">Diproses</span></td><td>Kemarin</td></tr></tbody></table></div></div>
+      </div>
+    </section>
+    <section class="content-view" id="page-sales"><div class="card"><h3>Penjualan</h3><p style="color:#969daa;font-size:13px">Area halaman Penjualan. Tambahkan tabel, filter, formulir, atau grafik sesuai kebutuhan Anda.</p></div></section>
+    <section class="content-view" id="page-products"><div class="card"><h3>Produk</h3><p style="color:#969daa;font-size:13px">Area halaman Produk. Anda dapat menambahkan katalog dan pengelolaan produk di sini.</p></div></section>
+    <section class="content-view" id="page-customers"><div class="card"><h3>Pelanggan</h3><p style="color:#969daa;font-size:13px">Area halaman Pelanggan. Tambahkan daftar pelanggan dan detail pelanggan di sini.</p></div></section>
+    <section class="content-view" id="page-reports"><div class="card"><h3>Laporan</h3><p style="color:#969daa;font-size:13px">Area halaman Laporan. Tambahkan rekap dan ekspor laporan di sini.</p></div></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const navButtons=[...document.querySelectorAll('.nav-link')];
+const pageTitles={overview:'Dashboard Overview',sales:'Penjualan',products:'Produk',customers:'Pelanggan',reports:'Laporan'};
+navButtons.forEach(btn=>btn.addEventListener('click',()=>{
+  navButtons.forEach(b=>b.classList.toggle('active',b===btn));
+  document.querySelectorAll('.content-view').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+btn.dataset.page).classList.add('active');
+  document.querySelector('.welcome h1').textContent='👋 '+pageTitles[btn.dataset.page];
+}));
+document.getElementById('themeToggle').addEventListener('click',e=>{
+  document.body.classList.toggle('light');e.currentTarget.classList.toggle('on');
+});
+document.querySelectorAll('.period button[data-period]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.period button[data-period]').forEach(b=>b.classList.toggle('active',b===btn));
+}));
+document.querySelectorAll('.pills button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.pills button').forEach(b=>b.classList.toggle('active',b===btn));
+  document.getElementById('totalValue').textContent=btn.dataset.metric==='Pendapatan'?'Rp 10.080.000':'Rp 4.280.000';
+}));
+document.getElementById('searchInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.value.trim())notify('Pencarian: '+e.target.value.trim());
+});
+function notify(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+</script>
+</body>
+</html>
