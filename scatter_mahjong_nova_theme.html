@@ -1,0 +1,741 @@
+<!DOCTYPE html><html lang="id"><head>  <meta charset="UTF-8" >  <title>Scatter Mahjong - Final Fixed</title>  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">  <style>    :root {      --bg: #050505;      --cyber-yellow: #fcee0a;      --tosca-neon: #00f5ff;      --ferrari-red: #ff2800;      --success-green: #39ff14;      --panel-bg: rgba(10, 10, 15, 0.92);    }    * { box-sizing: border-box; font-weight: bold; }    body, html {        margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;        background-color: var(--bg); font-family: 'Segoe UI', sans-serif;        display: flex; align-items: center; justify-content: center;    }    #vortexCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }    .main-wrapper { position: relative; z-index: 10; width: 95%; max-width: 1100px; display: flex; flex-direction: column; align-items: center; }    
+    /* --- UPGRADED FONT SCATTER MAHJONG --- */    .moving-h1 {       font-family: 'Orbitron', sans-serif;      color: var(--cyber-yellow);       letter-spacing: 12px;       margin-bottom: 30px;       font-size: 3.5rem;       text-align: center;       text-transform: uppercase;      text-shadow:           0 0 10px rgba(252, 238, 10, 0.5),          0 0 20px rgba(252, 238, 10, 0.3),          3px 3px 0px var(--ferrari-red);      animation: neonPulse 2s ease-in-out infinite alternate;    }    @keyframes neonPulse {      from { transform: scale(1); text-shadow: 0 0 10px var(--cyber-yellow), 3px 3px 0px var(--ferrari-red); }      to { transform: scale(1.02); text-shadow: 0 0 25px var(--cyber-yellow), 0 0 40px var(--ferrari-red), 4px 4px 0px #fff; }    }
+
+    .container-outer { position: relative; padding: 4px; border-radius: 15px; overflow: hidden; width: 100%; background: rgba(255, 255, 255, 0.05); }    .container-outer::before { content: ""; position: absolute; width: 250%; height: 250%; top: -75%; left: -75%; background: conic-gradient(transparent, var(--ferrari-red), transparent, var(--tosca-neon), transparent, var(--cyber-yellow), transparent); animation: rotateLED 4s linear infinite; }    @keyframes rotateLED { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .container { width: 100%; padding: 30px; background: var(--panel-bg); backdrop-filter: blur(15px); border-left: 5px solid var(--ferrari-red); border-bottom: 15px solid var(--tosca-neon); position: relative; z-index: 1; }        textarea { width: 100%; height: 150px; background: rgba(0, 0, 0, 0.8); border: 2px solid var(--ferrari-red); color: #fff; padding: 15px; font-family: 'Consolas', monospace; resize: none; outline: none; transition: 0.3s; }    textarea:focus { border: 2px solid var(--tosca-neon); box-shadow: 0 0 25px var(--tosca-neon); }
+    #upInfo { width: 100%; margin: 20px 0; display: flex; justify-content: center; }    #upSpan { display: flex; align-items: center; justify-content: center; width: 100%; height: 60px; background: #000; border: 2px solid var(--tosca-neon); font-size: 28px; color: var(--tosca-neon); letter-spacing: 5px; transition: 0.2s; }
+    .konslet-text { color: var(--success-green) !important; text-shadow: 0 0 10px var(--success-green); animation: blink-konslet 0.15s infinite alternate !important; }    .up-flash-konslet { border-color: var(--success-green) !important; animation: blink-konslet 0.12s infinite alternate !important; }    @keyframes blink-konslet { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* BUTTON GROUP SKEW */    .button-group { display: flex; justify-content: center; gap: 20px; margin-top: 30px; }    .btn-cyber {        position: relative; padding: 14px 40px; background: linear-gradient(45deg, #0f0f0f, #1a1a1a);        color: var(--tosca-neon); border: 2px solid var(--tosca-neon); border-radius: 4px;        cursor: pointer; font-size: 14px; font-weight: 900; text-transform: uppercase;        letter-spacing: 2px; overflow: hidden; transition: all 0.3s ease; transform: skew(-15deg);        box-shadow: -5px 5px 0px var(--ferrari-red);    }    .btn-cyber span { display: inline-block; transform: skew(15deg); }    .btn-cyber:hover { background: var(--tosca-neon); color: #000; box-shadow: 0 0 30px var(--tosca-neon), 5px -5px 0px var(--ferrari-red); transform: skew(-15deg) translateY(-5px); }    .btn-cyber::before { content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.3), transparent); transition: 0.5s; }    .btn-cyber:hover::before { left: 100%; }
+
+    /* MODAL POPUP */    #customModal { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }    .modal-content { background: #000; padding: 15px 25px; border-radius: 8px; border: 1px solid var(--success-green); box-shadow: 0 0 20px var(--success-green); text-align: center; max-width: 260px; }    .modal-content h2 { color: var(--success-green); margin: 0 0 15px 0; font-size: 1rem; }    .btn-ok { background: var(--tosca-neon); color: #000; border: none; padding: 8px 25px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; box-shadow: 0 0 10px var(--tosca-neon); }
+
+    .table-responsive { width: 100%; margin-top: 20px; max-height: 250px; overflow-y: auto; }    table { width: 100%; border-collapse: collapse; }    thead th { background: #000; color: var(--cyber-yellow); padding: 12px; font-size: 11px; border-bottom: 2px solid var(--tosca-neon); position: sticky; top: 0; }    tbody td { padding: 12px; text-align: center; color: var(--tosca-neon); font-size: 14px; border-bottom: 1px solid rgba(0, 245, 255, 0.1); }  </style>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel-bg: rgba(17, 23, 36, .94);
+    --cyber-yellow: #e8c879;
+    --tosca-neon: #d5b56b;
+    --ferrari-red: #9a7540;
+    --success-green: #8fc9a5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(119, 94, 52, .16), transparent 48%),
+      linear-gradient(145deg, #080b12 0%, #101725 52%, #080b12 100%);
+    color: #edf0f6;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  body { padding: 28px 0 36px; }
+  #vortexCanvas { opacity: .12; }
+  .main-wrapper { width: min(94%, 1120px); margin: 0 auto; }
+  .moving-h1 {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #f0d79d;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    letter-spacing: .22em;
+    font-weight: 700;
+    margin: 8px 0 28px;
+    text-shadow: 0 5px 24px rgba(213,181,107,.18);
+    animation: none;
+  }
+  .container-outer {
+    padding: 1px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(232,200,121,.8), rgba(255,255,255,.08) 42%, rgba(154,117,64,.55));
+    box-shadow: 0 24px 70px rgba(0,0,0,.42);
+  }
+  .container-outer::before { display: none; }
+  .container {
+    padding: clamp(18px, 3vw, 34px);
+    background: linear-gradient(145deg, rgba(20,27,42,.98), rgba(11,16,27,.98));
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 21px;
+    backdrop-filter: blur(18px);
+  }
+  textarea {
+    display: block;
+    min-height: 155px;
+    height: 155px;
+    padding: 18px 20px;
+    border: 1px solid rgba(213,181,107,.42);
+    border-radius: 13px;
+    background: rgba(5,9,17,.76);
+    color: #edf0f6;
+    font: 500 14px/1.65 Consolas, monospace;
+    box-shadow: inset 0 2px 12px rgba(0,0,0,.22);
+  }
+  textarea::placeholder { color: #778196; }
+  textarea:focus {
+    border-color: #e8c879;
+    box-shadow: 0 0 0 3px rgba(232,200,121,.1);
+  }
+  #upInfo { margin: 20px 0; }
+  #upSpan {
+    min-height: 58px;
+    height: auto;
+    padding: 14px;
+    border: 1px solid rgba(232,200,121,.48);
+    border-radius: 12px;
+    background: linear-gradient(100deg, rgba(232,200,121,.11), rgba(255,255,255,.025));
+    color: #f0d79d;
+    font-size: clamp(15px, 2vw, 20px);
+    letter-spacing: .12em;
+    font-weight: 700;
+  }
+  .table-responsive {
+    margin-top: 22px;
+    max-height: 300px;
+    overflow: auto;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 13px;
+    background: rgba(5,9,17,.45);
+  }
+  table { min-width: 760px; }
+  thead th {
+    padding: 15px 12px;
+    background: #1b2434;
+    color: #e8c879;
+    border-bottom: 1px solid rgba(232,200,121,.5);
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+  tbody td {
+    padding: 14px 12px;
+    color: #d7deea;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+  }
+  tbody tr:hover { background: rgba(232,200,121,.045); }
+  .button-group {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .btn-cyber {
+    min-width: 160px;
+    padding: 14px 23px;
+    border: 1px solid rgba(232,200,121,.55);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #293346, #171f2e);
+    color: #f0d79d;
+    box-shadow: 0 7px 18px rgba(0,0,0,.22);
+    transform: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .btn-cyber span { transform: none; }
+  .btn-cyber::before { display: none; }
+  .btn-cyber:hover {
+    transform: translateY(-2px);
+    color: #fff;
+    background: linear-gradient(135deg, #695735, #293346);
+    box-shadow: 0 10px 25px rgba(0,0,0,.3), 0 0 0 2px rgba(232,200,121,.08);
+  }
+  .btn-copy { background: linear-gradient(135deg, #78613a, #40331f); color: #fff2d3; }
+  .btn-delete { border-color: rgba(205,119,119,.5); color: #e6a6a6; background: linear-gradient(135deg, #38242a, #211a23); }
+  .btn-delete:hover { background: linear-gradient(135deg, #70404a, #38242a); }
+  .konslet-text { color: #a9dbb7 !important; text-shadow: none !important; animation: none !important; }
+  .up-flash-konslet { border-color: #8fc9a5 !important; animation: none !important; }
+  #customModal { background: rgba(2,5,10,.78); backdrop-filter: blur(8px); }
+  .modal-content {
+    padding: 24px;
+    border: 1px solid rgba(232,200,121,.5);
+    border-radius: 16px;
+    background: #151d2b;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  }
+  .modal-content h2 { color: #f0d79d; }
+  .btn-ok {
+    border-radius: 8px;
+    padding: 10px 28px;
+    background: #d5b56b;
+    color: #171b24;
+    box-shadow: none;
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    body { padding-top: 18px; }
+    .moving-h1 { letter-spacing: .12em; margin-bottom: 20px; }
+    .button-group { display: grid; grid-template-columns: 1fr; }
+    .btn-cyber { width: 100%; }
+  }
+</style>
+
+
+<style id="nova-scatter-theme">
+  :root {
+    --bg: transparent;
+    --panel-bg: rgba(12, 9, 24, .72);
+    --cyber-yellow: #d9a8ff;
+    --tosca-neon: #bd6cff;
+    --ferrari-red: #7d3bd1;
+    --success-green: #b58cff;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0 !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: transparent !important;
+    color: #f5efff;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  body {
+    display: block;
+    padding: 22px 14px 28px !important;
+  }
+
+  /* Remove PlayCode promotional overlays so the page blends into NOVA. */
+  #playcode-free-banner,
+  #playcode-badge-container {
+    display: none !important;
+  }
+
+  #vortexCanvas {
+    opacity: .13;
+    filter: hue-rotate(55deg) saturate(.75);
+  }
+
+  .main-wrapper {
+    position: relative;
+    z-index: 10;
+    width: min(96%, 1120px);
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .moving-h1 {
+    margin: 4px 0 22px;
+    color: #f0d9ff;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: clamp(1.55rem, 3.5vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-align: center;
+    text-shadow: 0 0 12px rgba(189,108,255,.42), 0 0 30px rgba(125,59,209,.22);
+    animation: none;
+  }
+
+  .container-outer {
+    width: 100%;
+    padding: 1px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(135deg,
+      rgba(205,146,255,.7),
+      rgba(255,255,255,.10) 38%,
+      rgba(117,62,180,.55));
+    box-shadow: 0 18px 55px rgba(0,0,0,.30), 0 0 26px rgba(157,91,224,.10);
+  }
+
+  .container-outer::before { display: none !important; }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: clamp(16px, 2.5vw, 28px);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 19px;
+    border-left: 1px solid rgba(194,130,255,.32);
+    border-bottom: 1px solid rgba(194,130,255,.32);
+    background: rgba(9, 7, 17, .76);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 145px;
+    height: 145px;
+    padding: 16px 18px;
+    border: 1px solid rgba(184,119,255,.32);
+    border-radius: 13px;
+    outline: none;
+    resize: vertical;
+    background: rgba(4, 3, 10, .58);
+    color: #f5efff;
+    font: 500 14px/1.65 Consolas, monospace;
+    box-shadow: inset 0 2px 14px rgba(0,0,0,.22);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+
+  textarea::placeholder { color: #9285a5; }
+  textarea:focus {
+    border-color: #c58aff;
+    box-shadow: 0 0 0 3px rgba(181,115,255,.12), 0 0 22px rgba(181,115,255,.10);
+  }
+
+  #upInfo {
+    width: 100%;
+    margin: 18px 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  #upSpan {
+    width: 100%;
+    min-height: 56px;
+    height: auto;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(190,130,255,.42);
+    border-radius: 12px;
+    background: linear-gradient(100deg, rgba(164,93,226,.15), rgba(255,255,255,.025));
+    color: #e4c7ff;
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 800;
+    letter-spacing: .10em;
+    text-align: center;
+  }
+
+  .table-responsive {
+    width: 100%;
+    max-height: 300px;
+    margin-top: 20px;
+    overflow: auto;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 13px;
+    background: rgba(3,2,8,.34);
+  }
+
+  table { width: 100%; min-width: 720px; border-collapse: collapse; }
+  thead th {
+    position: sticky;
+    top: 0;
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(190,130,255,.40);
+    background: rgba(31,19,47,.96);
+    color: #dfbdff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .07em;
+  }
+
+  tbody td {
+    padding: 13px 12px;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+    color: #e7def1;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  tbody tr:hover { background: rgba(178,112,255,.07); }
+
+  /* Keep all three action buttons centered as one group. */
+  .button-group {
+    width: 100%;
+    display: flex;
+    justify-content: center !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px auto 2px;
+  }
+
+  .btn-cyber {
+    min-width: 160px;
+    padding: 13px 22px;
+    border: 1px solid rgba(190,130,255,.55);
+    border-radius: 10px;
+    background: rgba(83,48,117,.42);
+    color: #ead7ff;
+    box-shadow: 0 7px 20px rgba(0,0,0,.20);
+    transform: none;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .10em;
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+
+  .btn-cyber span { transform: none; }
+  .btn-cyber::before { display: none; }
+  .btn-cyber:hover {
+    transform: translateY(-2px);
+    background: rgba(139,77,190,.58);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(0,0,0,.28), 0 0 18px rgba(185,121,255,.16);
+  }
+
+  .btn-copy {
+    border-color: rgba(169,126,255,.58);
+    background: rgba(91,62,150,.48);
+    color: #eee3ff;
+  }
+
+  .btn-delete {
+    border-color: rgba(226,123,160,.40);
+    background: rgba(91,38,62,.38);
+    color: #ffc5da;
+  }
+
+  .btn-delete:hover { background: rgba(135,55,88,.55); }
+
+  .konslet-text {
+    color: #d5b7ff !important;
+    text-shadow: 0 0 10px rgba(190,130,255,.35) !important;
+    animation: none !important;
+  }
+
+  .up-flash-konslet {
+    border-color: #c58aff !important;
+    animation: none !important;
+  }
+
+  #customModal {
+    background: rgba(3,2,8,.78);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+  }
+
+  .modal-content {
+    padding: 23px;
+    border: 1px solid rgba(190,130,255,.52);
+    border-radius: 16px;
+    background: rgba(18,12,29,.96);
+    box-shadow: 0 18px 50px rgba(0,0,0,.48), 0 0 24px rgba(160,90,220,.14);
+  }
+
+  .modal-content h2 { color: #e4c7ff; }
+  .btn-ok {
+    padding: 10px 28px;
+    border: 0;
+    border-radius: 8px;
+    background: #c58aff;
+    color: #170d22;
+    box-shadow: none;
+    font-weight: 800;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px 9px 20px !important; }
+    .main-wrapper { width: 100%; }
+    .moving-h1 { letter-spacing: .09em; margin-bottom: 16px; }
+    .container { padding: 14px; }
+    textarea { min-height: 130px; height: 130px; }
+    .button-group { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .btn-cyber { width: 100%; min-width: 0; }
+  }
+</style>
+
+</head><body><!-- PlayCode Free Banner - Matches site design -->
+<!-- Clean, minimal top banner for free user sites -->
+<div id="playcode-free-banner" style="
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 52px;
+  padding: 0 16px;
+  background: rgba(4, 7, 15, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+">
+  <!-- Logo + Text -->
+  <a 
+    href="https://playcode.io/ai-website-builder?ref=free-banner" 
+    target="_blank"
+    rel="noopener noreferrer"
+    style="
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+    "
+  >
+    <!-- PlayCode Logo -->
+    <svg width="20" height="18" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill-rule="evenodd" clip-rule="evenodd"
+        d="M10.9868 0.477384L10.7089 0.704008C10.1475 1.16191 9.81668 1.88602 9.81738 2.65515L9.83431 18.6182C9.83502 19.3834 10.1644 20.1036 10.7223 20.5608C11.5165 21.2112 12.6069 21.2003 13.3891 20.5328L23.049 12.2968C23.5878 11.8373 23.9031 11.1295 23.9031 10.379V10.3511C23.9031 9.59667 23.5836 8.88498 23.0398 8.42552L13.6409 0.500667C12.8601 -0.15825 11.7774 -0.167563 10.9868 0.477384ZM19.4432 9.52769L13.9831 4.92761C13.6719 4.66584 13.2324 4.91953 13.2324 5.36164V6.72632C13.2324 6.89388 13.3007 7.05269 13.4172 7.1543L16.8606 10.274V10.3116L13.4272 13.2624C13.3048 13.364 13.2324 13.5262 13.2324 13.6984V15.2408C13.2324 15.6829 13.6725 15.9373 13.9837 15.6741L19.4438 11.0579C19.5638 10.9563 19.635 10.7955 19.635 10.6245V9.96172C19.635 9.79013 19.5638 9.6293 19.4432 9.52769ZM6.02871 4.92761L0.204576 9.52769C0.0759315 9.6293 0 9.79013 0 9.96172V10.6245C0 10.7955 0.0759316 10.9563 0.203948 11.0579L6.02809 15.6741C6.36005 15.9373 6.82945 15.6829 6.82945 15.2408V13.6984C6.82945 13.5262 6.75226 13.364 6.62173 13.2624L2.98788 10.3116V10.274L6.6324 7.1543C6.75665 7.05269 6.82945 6.89388 6.82945 6.72632V5.36164C6.82945 4.91953 6.36068 4.66584 6.02871 4.92761Z"
+        fill="#fff"/>
+    </svg>
+    <span>Made with <strong>PlayCode</strong></span>
+  </a>
+
+  <!-- CTA Button - Matches site style -->
+  <a 
+    href="https://playcode.io/ai-website-builder?ref=free-banner-cta" 
+    target="_blank"
+    rel="noopener noreferrer"
+    style="
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: linear-gradient(0deg, #df6f0d -0.61%, #d53e3e 11.01%, #ffb800 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 50px;
+      box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.25);
+      transition: transform 0.15s ease;
+    "
+    onmouseover="this.style.transform='scale(1.02)'"
+    onmouseout="this.style.transform=''"
+  >
+    Build with AI
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2.5 7H11.5M11.5 7L7.5 3M11.5 7L7.5 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+
+  <!-- Close Button -->
+  <button
+    id="playcode-free-banner-close"
+    title="Close"
+    style="
+      position: absolute;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    "
+    onmouseover="this.style.borderColor='rgba(255,255,255,0.3)';this.style.color='rgba(255,255,255,0.8)';this.style.background='rgba(255,255,255,0.05)'"
+    onmouseout="this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='rgba(255,255,255,0.5)';this.style.background='transparent'"
+    onclick="document.getElementById('playcode-free-banner').style.display='none';document.body.style.paddingTop='0';try{localStorage.setItem('playcode-free-banner-hidden','1')}catch(e){}"
+  >
+    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 1L11 11M1 11L11 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+<style>
+  body { padding-top: 52px !important; }
+</style>
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('playcode-free-banner-hidden') === '1') {
+      var banner = document.getElementById('playcode-free-banner');
+      if (banner) banner.style.display = 'none';
+      document.body.style.paddingTop = '0';
+    }
+  } catch(e) {}
+})();
+</script>
+
+  <canvas id="vortexCanvas"></canvas>
+  <div id="customModal">    <div class="modal-content">      <h2 id="modalMessage">Data Berhasil Disalin!</h2>      <button class="btn-ok" id="btnOkModal" onclick="closeModal()">OK</button>    </div>  </div>
+  <div class="main-wrapper">    <h1 class="moving-h1">SCATTER MAHJONG</h1>    <div class="container-outer">      <div class="container">        <textarea id="inputData" placeholder="Tempel data di sini..."></textarea>        <div id="upInfo"><span id="upSpan">UP KEMENANGAN : -</span></div>        <div class="table-responsive">          <table>            <thead>              <tr><th>USER ID</th><th>NAMA</th><th>REKENING</th><th>GAME</th><th>TICKET</th><th>MENANG</th><th>BET</th></tr>            </thead>            <tbody id="tbodyBonus">                <tr><td colspan="7" style="color:#666; padding: 40px;">[ AWAITING_INPUT ]</td></tr>            </tbody>          </table>        </div>        <div class="button-group">          <button class="btn-cyber btn-process" onclick="processDataManual()"><span>PROSES DATA</span></button>          <button class="btn-cyber btn-copy" onclick="copyTableData()"><span>COPY HASIL</span></button>          <button class="btn-cyber btn-delete" onclick="clearData()"><span>HAPUS DATA</span></button>        </div>      </div>    </div>  </div>
+<script>/* --- ANIMASI VORTEX --- */const vCanvas = document.getElementById('vortexCanvas');const vCtx = vCanvas.getContext('2d');let vParticles = [];const colors = ['#ff2800', '#00f5ff', '#fcee0a'];function resize() { vCanvas.width = innerWidth; vCanvas.height = innerHeight; }window.addEventListener('resize', resize); resize();class Part {  constructor() { this.reset(); }  reset() { this.x = vCanvas.width/2; this.y = vCanvas.height/2; this.oldX = this.x; this.oldY = this.y; this.size = Math.random()*2+1; this.angle = Math.random()*Math.PI*2; this.speed = Math.random()*0.3+0.1; this.color = colors[Math.floor(Math.random()*colors.length)]; }  update() { this.oldX = this.x; this.oldY = this.y; this.x += Math.cos(this.angle)*this.speed; this.y += Math.sin(this.angle)*this.speed; this.speed *= 1.035; if (this.x<0||this.x>vCanvas.width||this.y<0||this.y>vCanvas.height) this.reset(); }  draw() { vCtx.strokeStyle = this.color; vCtx.lineWidth = this.size; vCtx.beginPath(); vCtx.moveTo(this.oldX, this.oldY); vCtx.lineTo(this.x, this.y); vCtx.stroke(); }}for(let i=0; i<100; i++) vParticles.push(new Part());function animate() { vCtx.fillStyle = 'rgba(5, 5, 5, 0.3)'; vCtx.fillRect(0,0,vCanvas.width,vCanvas.height); vParticles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animate); }animate();
+/* --- LOGIC --- */const ta = document.getElementById("inputData");const upBox = document.getElementById("upSpan");const modal = document.getElementById("customModal");function clearData() {
+  if (!confirm("Hapus seluruh data input dan hasil proses?")) return;
+  ta.value = "";
+  upBox.textContent = "UP KEMENANGAN : -";
+  upBox.classList.remove("up-flash-konslet");
+  upBox.classList.remove("konslet-text");
+  document.getElementById("tbodyBonus").innerHTML =
+    '<tr><td colspan="7" style="color:#8b93a7; padding: 40px;">[ DATA KOSONG ]</td></tr>';
+}function processDataManual() {  const text = (ta.value || "").trim();  if (!text) {    upBox.textContent = "UP KEMENANGAN : -"; upBox.classList.remove("up-flash-konslet");    document.getElementById("tbodyBonus").innerHTML = '<tr><td colspan="7" style="color:#666; padding: 40px;">[ AWAITING_INPUT ]</td></tr>';    return;  }  const blocks = text.split(/\n\s*\n/); const rows = blocks.map(parseBlock).filter(Boolean); renderTable(rows);}
+function parseBlock(block) {  let lines = block.split('\n'); let data = { userId: "-", permainan: "-", ticket: "-", menang: 0, taruhan: 0 };
+  // Baca tiket dari baris tepat di bawah CR, bukan angka setelah tulisan CR.
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*CR(?=\d|\s|:|-|$)/i.test(lines[i])) continue;
+
+    for (let j = i + 1; j < lines.length; j++) {
+      const ticketLine = lines[j].trim();
+      if (!ticketLine) continue;
+      if (/^(?:CR(?=\d|\s|:|-|$)|Ext\.?\s*ID\b)/i.test(ticketLine)) break;
+
+      const ticketMatch = ticketLine.match(/\d{18,20}/);
+      if (ticketMatch) data.ticket = ticketMatch[0];
+      break;
+    }
+
+    if (data.ticket !== "-") break;
+  }
+
+  // Saat disalin, baris CR kadang tidak ikut masuk ke textarea.
+  // Tiket kemudian dibaca sebagai angka panjang kedua pada Ext. ID.
+  if (data.ticket === "-") {
+    const extIdLine = lines.find(line => /^\s*Ext\.?\s*ID\b/i.test(line));
+    if (extIdLine) {
+      const extIdNumbers = extIdLine.match(/\d{18,20}/g) || [];
+      if (extIdNumbers.length >= 2) data.ticket = extIdNumbers[1];
+    }
+  }
+  lines.forEach((line, i) => {    let clean = line.trim(); let l = clean.toLowerCase();    if (l.includes("mahjong") || l.includes("ways") || l.includes("wild bandito") || l.includes("lucky neko")) data.permainan = clean;    if (l.includes("credit")) data.menang += extractMoney(clean) || (lines[i+1] ? extractMoney(lines[i+1]) : 0);    if (l.includes("debit")) data.taruhan = extractMoney(clean) || (lines[i+1] ? extractMoney(lines[i+1]) : 0);    if (clean.length >= 3 && clean.length <= 15 && /^[a-zA-Z0-9_]+$/.test(clean) && !/(idr|credit|debit|pg|balance|mahjong)/i.test(l)) data.userId = clean;  });  return data;}function extractMoney(str) { return parseInt(str.replace(/[.,]/g, "").replace(/[^\d]/g, "")) || 0; }function renderTable(rows) {  const tbody = document.getElementById("tbodyBonus"); tbody.innerHTML = "";  rows.forEach(r => {    let up = r.taruhan > 0 ? (r.menang / r.taruhan) : 0;    upBox.textContent = `UP KEMENANGAN : ${Math.round(up)} x`;    let tr = document.createElement("tr"); if (up >= 300) upBox.classList.add("up-flash-konslet");    const fCls = up >= 300 ? 'class="konslet-text"' : '';    tr.innerHTML = `<td ${fCls}>${r.userId}</td><td ${fCls}>-</td><td ${fCls}>-</td><td ${fCls}>${r.permainan}</td><td style="font-size:11px;">${r.ticket}</td><td ${fCls} style="color:#fff;">${r.menang.toLocaleString()}</td><td ${fCls} style="color:var(--cyber-yellow);">${r.taruhan.toLocaleString()}</td>`;    tbody.appendChild(tr);  });}function copyTableData() {  let out = ""; document.querySelectorAll("#tbodyBonus tr").forEach(tr => {    let tds = tr.querySelectorAll("td"); if(tds.length === 7 && tds[0].innerText !== "[ AWAITING_INPUT ]") out += Array.from(tds).map(td => td.innerText).join("\t") + "\n";  });  if(out) { navigator.clipboard.writeText(out).then(() => { showModal(); }); }}function showModal() { modal.style.display = "flex"; document.getElementById("btnOkModal").focus(); }function closeModal() { modal.style.display = "none"; }window.addEventListener("keydown", (e) => { if (modal.style.display === "flex" && (e.key === "Enter" || e.key === " ")) { closeModal(); e.preventDefault(); } });</script>
+<!-- Script eksternal lama dihapus agar tidak menimpa parser tiket yang baru. -->
+<!-- PlayCode Badge - "Made with PlayCode" -->
+<!-- Injected into published sites for brand attribution -->
+<!-- Features: dismissible with localStorage persistence -->
+<div id="playcode-badge-container" style="
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #222;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+">
+  <a 
+    href="https://playcode.io/ai-website-builder?ref=badge" 
+    target="_blank" 
+    rel="noopener noreferrer"
+    id="playcode-badge-link"
+    title="Build your website with AI"
+    style="
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    "
+    onmouseover="this.style.background='rgba(255,255,255,0.05)'"
+    onmouseout="this.style.background='transparent'"
+  >
+    <!-- PlayCode Logo Icon -->
+    <svg width="12" height="11" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill-rule="evenodd" clip-rule="evenodd"
+        d="M10.9868 0.477384L10.7089 0.704008C10.1475 1.16191 9.81668 1.88602 9.81738 2.65515L9.83431 18.6182C9.83502 19.3834 10.1644 20.1036 10.7223 20.5608C11.5165 21.2112 12.6069 21.2003 13.3891 20.5328L23.049 12.2968C23.5878 11.8373 23.9031 11.1295 23.9031 10.379V10.3511C23.9031 9.59667 23.5836 8.88498 23.0398 8.42552L13.6409 0.500667C12.8601 -0.15825 11.7774 -0.167563 10.9868 0.477384ZM19.4432 9.52769L13.9831 4.92761C13.6719 4.66584 13.2324 4.91953 13.2324 5.36164V6.72632C13.2324 6.89388 13.3007 7.05269 13.4172 7.1543L16.8606 10.274V10.3116L13.4272 13.2624C13.3048 13.364 13.2324 13.5262 13.2324 13.6984V15.2408C13.2324 15.6829 13.6725 15.9373 13.9837 15.6741L19.4438 11.0579C19.5638 10.9563 19.635 10.7955 19.635 10.6245V9.96172C19.635 9.79013 19.5638 9.6293 19.4432 9.52769ZM6.02871 4.92761L0.204576 9.52769C0.0759315 9.6293 0 9.79013 0 9.96172V10.6245C0 10.7955 0.0759316 10.9563 0.203948 11.0579L6.02809 15.6741C6.36005 15.9373 6.82945 15.6829 6.82945 15.2408V13.6984C6.82945 13.5262 6.75226 13.364 6.62173 13.2624L2.98788 10.3116V10.274L6.6324 7.1543C6.75665 7.05269 6.82945 6.89388 6.82945 6.72632V5.36164C6.82945 4.91953 6.36068 4.66584 6.02871 4.92761Z"
+        fill="rgba(255,255,255,0.9)"/>
+    </svg>
+    <span style="color: rgba(255,255,255,0.85); white-space: nowrap;">Made with PlayCode</span>
+  </a>
+  <button
+    id="playcode-badge-close"
+    title="Close"
+    style="
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 100%;
+      padding: 5px 6px;
+      background: transparent;
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    "
+    onmouseover="this.style.background='rgba(255,255,255,0.05)';this.style.color='rgba(255,255,255,0.7)'"
+    onmouseout="this.style.background='transparent';this.style.color='rgba(255,255,255,0.4)'"
+    onclick="document.getElementById('playcode-badge-container').style.display='none';try{localStorage.setItem('playcode-badge-hidden','1')}catch(e){}"
+  >
+    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M1 1L11 11M1 11L11 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('playcode-badge-hidden') === '1') {
+      var badge = document.getElementById('playcode-badge-container');
+      if (badge) badge.style.display = 'none';
+    }
+  } catch(e) {}
+})();
+</script>
+
+<!-- Clipboard fix: works in normal pages and restricted PlayCode previews. -->
+<script>
+async function copyTableData() {
+  let out = "";
+  document.querySelectorAll("#tbodyBonus tr").forEach(function (tr) {
+    const cells = tr.querySelectorAll("td");
+    if (cells.length === 7) {
+      out += Array.from(cells).map(function (cell) {
+        return cell.innerText.trim();
+      }).join("\t") + "\n";
+    }
+  });
+
+  if (!out.trim()) {
+    showModal("Belum ada data untuk disalin!");
+    return;
+  }
+
+  const text = out.trimEnd();
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      fallbackCopy(text);
+    }
+    showModal("Data Berhasil Disalin!");
+  } catch (error) {
+    try {
+      fallbackCopy(text);
+      showModal("Data Berhasil Disalin!");
+    } catch (fallbackError) {
+      showModal("Gagal menyalin. Izinkan akses clipboard pada browser.");
+    }
+  }
+}
+
+function fallbackCopy(text) {
+  const helper = document.createElement("textarea");
+  helper.value = text;
+  helper.setAttribute("readonly", "");
+  helper.style.position = "fixed";
+  helper.style.left = "-9999px";
+  document.body.appendChild(helper);
+  helper.focus();
+  helper.select();
+  helper.setSelectionRange(0, helper.value.length);
+  const copied = document.execCommand("copy");
+  document.body.removeChild(helper);
+  if (!copied) throw new Error("Perintah salin ditolak browser");
+}
+
+function showModal(message) {
+  document.getElementById("modalMessage").textContent = message || "Data Berhasil Disalin!";
+  modal.style.display = "flex";
+  document.getElementById("btnOkModal").focus();
+}
+</script>
+</body></html>
